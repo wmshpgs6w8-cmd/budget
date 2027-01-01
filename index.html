@@ -40,7 +40,7 @@ h1{font-size:28px;line-height:1.1;margin:4px 0 14px;letter-spacing:-.01em}h2{fon
 .big{font-size:42px;font-weight:750;line-height:1.05;letter-spacing:-.02em;margin:2px 0 12px}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 -16px}.three div{padding:12px 8px 12px 14px;font-size:13px}.three b{display:block;font-size:clamp(16px,4.9vw,20px)}
 .per{margin:12px 0 10px}.per button{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:var(--soft)}.per b{font-size:17px;text-align:center}
-.chart{display:block;width:100%;height:170px}.chart text{fill:var(--mut);font-size:12px}
+.chart{display:block;width:100%;height:230px}.chart .n{fill:var(--ink);font-size:13px;font-weight:650}#cv{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;min-height:30px;font-size:15px;color:var(--mut)}#cv b{color:var(--ink);font-size:19px}#cv i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}.chart text{fill:var(--mut);font-size:12px}
 .lg{display:flex;gap:14px;font-size:14px;color:var(--mut)}.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
 .cat{padding:9px 0}.cat .row b{font-weight:600}.bar{height:9px;border-radius:5px;background:var(--soft);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;border-radius:5px;background:var(--c)}.over{color:var(--bad);font-weight:600}
 .goal{background:var(--savb);margin:22px -16px 0;padding:16px}.goal .bar{background:var(--bg);height:14px;border-radius:7px}.goal .bar i{background:#257de0}
@@ -51,10 +51,12 @@ h1{font-size:28px;line-height:1.1;margin:4px 0 14px;letter-spacing:-.01em}h2{fon
 /* ще */
 .f{display:grid;grid-template-columns:1fr 130px;gap:8px;align-items:center;padding:5px 0}.f.c{grid-template-columns:1fr 104px 44px}.f input,.f select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:0 10px;font-size:16px}.f input[inputmode]{text-align:right}
 .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;border-radius:12px;background:var(--soft);font-weight:600;margin-top:8px}.btn.p{background:var(--ink);color:var(--bg)}.x{width:44px;height:44px;display:grid;place-items:center;color:var(--mut)}
-.tip{background:var(--inb);border-radius:14px;padding:12px 14px;font-size:15px}.empty{text-align:center;color:var(--mut);padding:40px 10px}
+.tip{background:var(--inb);border-radius:14px;padding:12px 14px;font-size:15px}.rem{display:flex;align-items:center;gap:4px;background:var(--savb);border-radius:14px;padding:4px 4px 4px 14px;font-size:14px}.rem span{flex:1}.rem button{min-height:44px;padding:0 10px;font-weight:600}.rem .go{background:#1757ac;color:#fff;border-radius:11px}
+.empty{text-align:center;color:var(--mut);padding:40px 10px}
 #toast{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 6px);max-width:536px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 8px 6px 16px;display:flex;justify-content:space-between;align-items:center;min-height:52px;z-index:5}#toast[hidden]{display:none}#toast button{min-height:44px;padding:0 12px;font-weight:700;text-decoration:underline}
 dialog{border:0;border-radius:18px;padding:20px;width:min(90vw,360px);background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0008}dialog p{margin:0 0 12px}
-@media(max-height:700px){.cats button{min-height:50px}.pad button{min-height:42px}#add{gap:6px}.amt{font-size:38px}}
+@media(max-height:860px){#add{gap:7px}.cats{gap:6px}.cats button{min-height:52px;gap:1px}.amt{font-size:44px;padding:0}.pad button{min-height:45px}.chips{min-height:40px}.chips>*{min-height:36px}main{padding-bottom:8px}.seg button{min-height:38px}}
+@media(max-height:700px){.cats{gap:5px}.cats button{min-height:50px}.pad button{min-height:42px}#add{gap:6px}.amt{font-size:38px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
 <main id="m"></main>
@@ -92,15 +94,16 @@ const cat=id=>D.cats.find(c=>c.id===id)||{n:'?',t:E,c:GR,i:'dot',d:[]};
 const uah=x=>x.a*(x.r||1),rate=c=>c==='uah'?1:D.rate[c]||1;
 const sums=(a,b)=>{const o={[E]:0,[I]:0,[S]:0,by:{}};for(const x of D.items)if(x.d>=a&&x.d<=b){const t=cat(x.c).t,u=uah(x);o[t]+=u;o.by[x.c]=(o.by[x.c]||0)+u}return o};
 const dayName=s=>{const t=today();return s===t?'Сьогодні':s===iso(add(new Date(),-1))?'Вчора':dt(s).getDate()+' '+MG[dt(s).getMonth()]+', '+WD[dt(s).getDay()]};
-let tab='add',per='m',ref=new Date(),q='',shown=150,undo=null,tm;
+let tab='add',per='m',ref=new Date(),q='',shown=150,undo=null,tm,sel=null;
 const blank=t=>({t,s:'',c:D.cats.find(c=>c.t===t&&!c.off).id,n:'',d:null,neg:false,id:null});let F=blank(E);
+const needBak=()=>{if(!D.items.length||F.id||D.later===today())return 0;const first=Math.min(...D.items.map(x=>x.id)),from=D.bak?dt(D.bak):dt(iso(new Date(first)));if(D.bak&&!D.items.some(x=>iso(new Date(x.id))>=D.bak))return 0;const n=Math.round((dt(today())-from)/864e5);return n>=7?n:0};
 const standalone=()=>navigator.standalone||matchMedia('(display-mode:standalone)').matches;
 function toast(t,u){clearTimeout(tm);undo=u||null;$('#toast span').textContent=t;$('#toast button').hidden=!u;$('#toast').hidden=false;tm=setTimeout(()=>$('#toast').hidden=true,u?6000:3500)}
 const ask=t=>new Promise(r=>{const d=$('#dlg');d.querySelector('p').textContent=t;d.returnValue='';d.onclose=()=>r(!!d.returnValue);d.querySelectorAll('button').forEach(b=>b.onclick=()=>d.close(b.value));d.showModal()});
 const V={};
 V.add=()=>{const c=cat(F.c),cs=D.cats.filter(x=>x.t===F.t&&(!x.off||x.id===F.c)),y=iso(add(new Date(),-1)),d=F.d||today(),k=sums(today(),today())[E];
-return`<div id="add"><div class="row sp mut"><span>${F.id?'Редагування запису':'Витрачено сьогодні: <b>'+r0(k)+' ₴</b>'}</span>${F.id?'<span class="row"><button data-a="rm" class="over" style="min-height:44px">Видалити</button><button data-a="cancel" style="min-height:44px;padding:0 6px">Закрити</button></span>':''}</div>
-${broken?'<div class="tip">Попередні дані не вдалося прочитати. Відновіть їх із резервної копії: «Ще» → «Відновити з копії».</div>':!standalone()&&!F.id?'<div class="tip">Щоб працювало офлайн з іконки: «Поділитися» → «На початковий екран». Записи починайте вже там.</div>':''}
+return`<div id="add"><div class="row sp mut" ${needBak()?'hidden style="display:none"':''}><span>${F.id?'Редагування запису':'Витрачено сьогодні: <b>'+r0(k)+' ₴</b>'}</span>${F.id?'<span class="row"><button data-a="rm" class="over" style="min-height:44px">Видалити</button><button data-a="cancel" style="min-height:44px;padding:0 6px">Закрити</button></span>':''}</div>
+${broken?'<div class="tip">Попередні дані не вдалося прочитати. Відновіть їх із резервної копії: «Ще» → «Відновити з копії».</div>':!standalone()&&!F.id?'<div class="tip">Щоб працювало офлайн з іконки: «Поділитися» → «На початковий екран». Записи починайте вже там.</div>':needBak()?`<div class="rem"><span>${D.bak?'Копії не було '+needBak()+' дн.':'Копії ще не було'}</span><button data-a="bak" class="go">Зберегти копію</button><button data-a="later">Завтра</button></div>`:''}
 <div class="seg">${[[E,'Витрата'],[I,'Дохід'],[S,'Відкласти']].map(([t,n])=>`<button data-a="type" data-v="${t}" aria-pressed="${F.t===t}">${n}</button>`).join('')}</div>
 <div class="amt ${F.s?'':'z'}" aria-live="polite"><span>${F.neg?'−':''}${esc(F.s?F.s.replace(/^\d+/,m=>(+m).toLocaleString('uk-UA')):'0')}</span><small>${F.t===S?SY[F.c]:'₴'}</small></div>
 <div class="cats">${cs.map(x=>`<button data-a="cat" data-v="${esc(x.id)}" aria-pressed="${x.id===F.c}" style="--c:${x.c}">${ic(x.i)}${esc(x.n)}</button>`).join('')}</div>
@@ -114,15 +117,20 @@ return`<div class="seg">${[['w','Тиждень'],['m','Місяць'],['y','Р�
 <div class="row sp per"><button data-a="mv" data-v="-1" aria-label="Назад">${ic('l')}</button><b>${t}</b><button data-a="mv" data-v="1" aria-label="Вперед">${ic('r')}</button></div>
 <div class="mut">Залишок</div><div class="big ${s[I]-s[E]-s[S]<0?'over':''}">${r0(s[I]-s[E]-s[S])} ₴</div>
 <div class="three"><div style="background:var(--inb)">Доходи<b>${r0(s[I])}</b></div><div style="background:var(--outb)">Витрати<b>${r0(s[E])}</b></div><div style="background:var(--savb)">Відкладено<b>${r0(s[S])}</b></div></div>
-<h2>${per==='y'?'Доходи й витрати за місяцями':'Витрати за днями'}</h2><svg class="chart" id="ch" role="img" aria-label="Графік"></svg>${per==='y'?'<div class="lg"><span><i style="background:#00b894"></i>Доходи</span><span><i style="background:#f47230"></i>Витрати</span></div>':''}
+<h2>${per==='y'?'Доходи й витрати за місяцями':'Витрати за днями'}</h2><div id="cv" aria-live="polite"></div><svg class="chart" id="ch" role="img" aria-label="Графік"></svg>${per==='y'?'<div class="lg"><span><i style="background:#00b894"></i>Доходи</span><span><i style="background:#f47230"></i>Витрати</span></div>':''}
 <h2>Витрати за категоріями</h2>${lim?`<div class="mut">Усі ліміти: ${r0(lim)} ₴</div>`:''}${cs.length?cs.map(c=>{const L=per==='m'&&c.lim,p=L?c.u/c.lim:c.u/mx;return`<div class="cat" style="--c:${c.c}"><div class="row sp"><b>${esc(c.n)}</b><span>${r0(c.u)} ₴${s[E]>0?` <span class="mut">${Math.round(c.u/s[E]*100)}%</span>`:''}</span></div><div class="bar"><i style="width:${Math.max(0,Math.min(100,p*100))}%"></i></div>${L?`<div class="mut ${p>1?'over':''}">${p>1?'Ліміт перевищено на '+r0(c.u-c.lim)+' ₴':'Лишилось '+r0(c.lim-c.u)+' з '+r0(c.lim)+' ₴'}</div>`:''}</div>`}).join(''):'<p class="mut">За цей період витрат немає.</p>'}
 ${inc.length?'<h2>Доходи</h2>'+inc.map(c=>`<div class="row sp cat"><b>${esc(c.n)}</b><span>${r0(s.by[c.id])} ₴</span></div>`).join(''):''}
 <section class="goal"><div class="row sp"><b style="font-size:19px">${esc(g.n)}</b><b>${g.sum?Math.floor(Math.max(0,gv/g.sum)*100)+'%':''}</b></div>${g.sum?`<div class="bar" style="margin:10px 0"><i style="width:${Math.max(0,Math.min(100,gv/g.sum*100))}%"></i></div><div>${r0(gv)} з ${r0(g.sum)} ${SY[g.cur]}${gv>=g.sum?', ціль досягнуто':', лишилось '+r0(g.sum-gv)+' '+SY[g.cur]}</div>`:'<p class="mut" style="margin:6px 0">Суму цілі можна вписати на вкладці «Ще».</p>'}<div class="row sp" style="margin-top:12px;flex-wrap:wrap"><span>${n0(sv.uah)} ₴</span><span>${n0(sv.usd)} $</span><span>${n0(sv.eur)} €</span><b>разом ${r0(tot)} ₴</b></div></section>`};
-function chart(){const el=$('#ch');if(!el)return;const W=el.clientWidth,H=170,[a,b]=range(),T=today();let B=[];
-if(per==='y')for(let m=0;m<12;m++){const s=sums(iso(new Date(a.getFullYear(),m,1)),iso(new Date(a.getFullYear(),m+1,0)));B.push({l:MO[m].slice(0,3).toLowerCase(),v:[s[I],s[E]],now:T.slice(0,7)===iso(new Date(a.getFullYear(),m,1)).slice(0,7)})}
-else for(let d=a;d<=b;d=add(d,1)){const k=iso(d),s=sums(k,k);B.push({l:per==='w'?WD[d.getDay()]:d.getDate()%5===0||d.getDate()===1?String(d.getDate()):'',v:[s[E]],now:k===T})}
-const mx=Math.max(0,...B.flatMap(x=>x.v)),h=H-40,st=W/B.length,Cc=per==='y'?['#00b894','#f47230']:['#f47230'],bw=Math.min(26,(st-Math.min(6,st*.25))/Cc.length);
-el.setAttribute('viewBox',`0 0 ${W} ${H}`);el.innerHTML=(mx?`<text x="0" y="12">найбільше ${r0(mx)} ₴</text>`:`<text x="${W/2}" y="80" text-anchor="middle">Поки порожньо</text>`)+`<line x1="0" x2="${W}" y1="${H-20}" y2="${H-20}" stroke="var(--line)"/>`+B.map((x,i)=>{const cx=i*st+st/2;return x.v.map((v,j)=>{const q=mx?Math.max(v>0?2:0,Math.max(0,v)/mx*h):0;return q?`<rect x="${cx-bw*Cc.length/2+j*bw+.5}" y="${H-20-q}" width="${Math.max(1,bw-1)}" height="${q}" rx="${Math.min(3,bw/3)}" fill="${Cc[j]}"/>`:''}).join('')+(x.l?`<text x="${cx}" y="${H-4}" text-anchor="middle" ${x.now?'style="fill:var(--ink);font-weight:700"':''}>${x.l}</text>`:'')}).join('')}
+const axis=v=>v>=1e5?n0(v/1e3)+' тис':n0(v);
+function scale(mx){if(mx<=0)return[0];const raw=mx/4,p=10**Math.floor(Math.log10(raw)),st=[1,2,2.5,5,10].map(k=>k*p).find(x=>x>=raw-1e-9),o=[];for(let v=0;v<mx+st*.999;v+=st)o.push(Math.round(v*100)/100);return o}
+function chart(){const el=$('#ch');if(!el)return;const W=el.clientWidth,H=230,[a,b]=range(),T=today(),yr=per==='y';let B=[];
+if(yr)for(let m=0;m<12;m++){const f=new Date(a.getFullYear(),m,1),s=sums(iso(f),iso(new Date(a.getFullYear(),m+1,0)));B.push({l:MO[m].slice(0,3).toLowerCase(),t:MO[m],v:[s[I],s[E]],now:T.slice(0,7)===iso(f).slice(0,7)})}
+else for(let d=a;d<=b;d=add(d,1)){const k=iso(d),s=sums(k,k);B.push({l:per==='w'?WD[d.getDay()]:d.getDate()%5===0||d.getDate()===1?String(d.getDate()):'',t:dayName(k),v:[s[E]],now:k===T})}
+const all=B.map(x=>Math.max(...x.v)),tk=scale(Math.max(0,...all)),top=tk[tk.length-1],ax=v=>top>=1e5&&v?n0(v/1e3)+' тис':n0(v);
+let k=sel;if(k===null){k=B.findIndex(x=>x.now&&Math.max(...x.v)>0);if(k<0)k=top?all.indexOf(Math.max(...all)):-1}
+const c=B[k];$('#cv').innerHTML=c?`<span>${c.t}</span>`+(yr?`<b><i style="background:#00b894"></i>${r0(c.v[0])} ₴</b><b><i style="background:#f47230"></i>${r0(c.v[1])} ₴</b>`:`<b>${r0(c.v[0])} ₴</b>`):'<span>Поки порожньо</span>';
+const L=top?Math.max(...tk.map(v=>ax(v).length))*6.7+8:0,Y0=H-24,h=Y0-22,y=v=>Y0-v/(top||1)*h,st=(W-L)/B.length,Cc=yr?['#00b894','#f47230']:['#f47230'],bw=Math.min(30,(st-Math.min(8,st*.25))/Cc.length);
+el.setAttribute('viewBox',`0 0 ${W} ${H}`);el.innerHTML=tk.map(v=>`<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/>${top?`<text x="${L-7}" y="${y(v)+4}" text-anchor="end">${ax(v)}</text>`:''}`).join('')+B.map((x,i)=>{const cx=L+i*st+st/2,on=i===k;return(on?`<rect x="${L+i*st}" y="14" width="${st}" height="${Y0-14}" rx="6" fill="var(--soft)"/>`:'')+x.v.map((v,j)=>{const q=v>0?Math.max(2,Y0-y(v)):0;return q?`<rect x="${cx-bw*Cc.length/2+j*bw+.5}" y="${Y0-q}" width="${Math.max(1,bw-1)}" height="${q}" rx="${Math.min(3,bw/3)}" fill="${Cc[j]}"/>`:''}).join('')+(per==='w'&&x.v[0]>0?`<text class="n" x="${cx}" y="${y(x.v[0])-6}" text-anchor="middle">${axis(Math.round(x.v[0]))}</text>`:'')+(x.l?`<text x="${cx}" y="${H-6}" text-anchor="middle" style="${yr?'font-size:10.5px;':''}${x.now||on?'fill:var(--ink);font-weight:700':''}">${x.l}</text>`:'')+`<rect data-a="bar" data-v="${i}" x="${L+i*st}" y="0" width="${st}" height="${H}" fill="transparent"/>`}).join('')}
 const hist=()=>{const k=q.trim().toLowerCase(),L=D.items.filter(x=>!k||(cat(x.c).n+' '+x.n+' '+x.a).toLowerCase().includes(k)).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:b.id-a.id);if(!L.length)return`<div class="empty">${k?'Нічого не знайдено':'Тут з’являться ваші записи'}</div>`;let o='',p='';const DS={};for(const x of L)if(cat(x.c).t===E)DS[x.d]=(DS[x.d]||0)+uah(x);
 for(const x of L.slice(0,shown)){const c=cat(x.c);if(x.d!==p){p=x.d;o+=`<div class="day"><span>${dayName(p)}</span><span>${DS[p]?'−'+r0(DS[p])+' ₴':''}</span></div>`}o+=`<button class="it ${c.t}" data-a="edit" data-v="${x.id}" style="--c:${c.c}">${ic(c.i)}<div>${esc(c.n)}${x.n?`<small>${esc(x.n)}</small>`:''}</div><b class="v">${c.t===E?'−':c.t===I?'+':''}${n0(x.a)} ${c.t===S?SY[x.c]:'₴'}</b></button>`}
 return o+(L.length>shown?'<button class="btn" data-a="more">Показати ще</button>':'')};
@@ -140,7 +148,7 @@ $('#n').innerHTML=[['add','Запис','plus'],['sum','Огляд','chart'],['hi
 async function give(name,text,type){const f=new File([text],name,{type});try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return true}}catch(e){if(e.name==='AbortError')return false}
 const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3);return true}
 const A={
-tab(v){if(F.id&&v!=='add')F=blank(E);tab=v;if(v==='sum')ref=new Date();shown=150;draw(1)},
+tab(v){if(F.id&&v!=='add')F=blank(E);tab=v;if(v==='sum')ref=new Date();shown=150;sel=null;draw(1)},
 type(v){if(v===F.t)return;const o=F;F=blank(v);F.s=o.s;F.d=o.d;F.id=o.id;draw()},
 cat(v){if(F.c!==v){F.c=v;F.n=F.t===S?F.n:''}draw()},note(v){F.n=F.n===v?'':v;draw()},neg(v){F.neg=!!v;draw()},date(v){F.d=v===today()?null:v;draw()},
 key(k){let s=F.s;if(k==='<')s=s.slice(0,-1);else if(k===','){if(!s.includes(','))s=(s||'0')+','}else{if(s.includes(',')){if(s.split(',')[1].length+k.length>2)return}else if(s.length+k.length>8)return;s=s==='0'||!s?k.replace(/^0+/,'0'):s+k}F.s=s;const el=$('.amt');el.className='amt '+(s?'':'z');el.firstElementChild.textContent=(F.neg?'−':'')+(s?s.replace(/^\d+/,m=>(+m).toLocaleString('uk-UA')):'0')},
@@ -152,12 +160,13 @@ edit(v){const x=D.items.find(i=>i.id===+v),c=cat(x.c);F={t:c.t,s:String(Math.abs
 cancel(){F=blank(E);tab='hist';draw(1)},
 rm(){const p=D.items;D.items=p.filter(i=>i.id!==F.id);if(!save()){D.items=p;return}F=blank(E);tab='hist';draw(1);toast('Запис видалено',()=>{D.items=p;save()})},
 undo(){if(undo)undo();$('#toast').hidden=true;draw()},
-per(v){per=v;draw()},mv(v){v=+v;ref=per==='w'?add(ref,7*v):per==='y'?new Date(ref.getFullYear()+v,0,1):new Date(ref.getFullYear(),ref.getMonth()+v,1);draw()},
+bar(v){sel=+v;chart()},per(v){per=v;sel=null;draw()},mv(v){v=+v;sel=null;ref=per==='w'?add(ref,7*v):per==='y'?new Date(ref.getFullYear()+v,0,1):new Date(ref.getFullYear(),ref.getMonth()+v,1);draw()},
 more(){shown+=150;$('#hl').innerHTML=hist()},
 newcat(t){const used=D.cats.filter(c=>c.t===t&&!c.off).map(c=>c.c);D.cats.splice(D.cats.findLastIndex(c=>c.t===t)+1,0,C('c'+Date.now(),t,'Нова','dot',COL.find(c=>!used.includes(c))||GR,[]));save();draw();const e=$('#m').querySelector('[data-cn="'+D.cats.filter(c=>c.t===t&&!c.off).pop().id+'"]');e.focus();e.select()},
 async off(v){const c=cat(v);if(D.cats.filter(x=>x.t===c.t&&!x.off).length<2){toast('Потрібна хоча б одна категорія');return}if(!await ask(`Прибрати «${c.n}»? Старі записи залишаться.`))return;c.off=true;save();F=blank(E);draw();toast('Категорію прибрано',()=>{delete c.off;save()})},
 async bak(){const o=D.bak;D.bak=today();if(await give('Мій бюджет копія '+today()+'.json',JSON.stringify(D),'application/json')){save();draw()}else D.bak=o},
 csv(){const z=s=>'"'+String(s).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"',k=x=>String(Math.round(x*100)/100).replace('.',',');give('Мій бюджет '+today()+'.csv','\ufeffДата;Тип;Категорія;Сума;Валюта;У гривнях;Коментар\r\n'+[...D.items].sort((a,b)=>a.d<b.d?-1:1).map(x=>{const c=cat(x.c);return[x.d.split('-').reverse().join('.'),c.t===S?'Відкладення':c.t,z(c.n),k(x.a),c.t===S?SY[x.c]:'₴',k(uah(x)),z(x.n)].join(';')}).join('\r\n'),'text/csv')},
+later(){D.later=today();save();draw()},
 imp(){$('#file').click()}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.v)});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='note'){F.n=t.value;document.querySelectorAll('[data-a=note]').forEach(b=>b.setAttribute('aria-pressed',false))}else if(t.id==='q'){q=t.value;shown=150;$('#hl').innerHTML=hist()}});
